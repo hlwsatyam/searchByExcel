@@ -69,7 +69,16 @@
  const express = require("express");
 const cors = require("cors");
 const XLSX = require("xlsx");
-const { OpenRouter } = require("@openrouter/sdk");
+// const { OpenRouter } = require("@openrouter/sdk");
+let OpenRouter;
+
+(async () => {
+  const module = await import("@openrouter/sdk");
+  OpenRouter = module.OpenRouter;
+
+  // yahin se OpenRouter use karo
+})();
+
 
 const app = express();
 app.use(cors());
