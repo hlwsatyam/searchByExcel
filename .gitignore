@@ -1,0 +1,14 @@
+# Node
+node_modules/
+
+# Env
+.env
+.env*
+
+# Nodemon
+nodemon.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*

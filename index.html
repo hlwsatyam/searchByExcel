@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Protocol Search System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 50%;
+        }
+
+        .logo h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 5px;
+            margin: 20px auto;
+            max-width: 600px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Search Box */
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-btn {
+            padding: 0 30px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Search Options */
+        .search-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            padding: 10px 20px;
+            background: var(--light);
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            color: var(--dark);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .option-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Results */
+        .results-container {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .results-count {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .results-count i {
+            margin-right: 8px;
+        }
+
+        /* Table */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .results-table th {
+            background: var(--primary);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .results-table td {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .results-table tr:hover {
+            background: #f1f5f9;
+        }
+
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* AI Response Box */
+        .ai-response {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--accent);
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .ai-header i {
+            font-size: 1.5rem;
+        }
+
+        .ai-content {
+            line-height: 1.8;
+            color: var(--dark);
+        }
+
+        .ai-content h3 {
+            color: var(--primary);
+            margin: 15px 0 10px 0;
+        }
+
+        .ai-content ul {
+            margin: 10px 0 10px 20px;
+        }
+
+        .ai-content li {
+            margin-bottom: 8px;
+        }
+
+        /* Highlight */
+        .highlight {
+            background: #fffbeb;
+            color: #d97706;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .tab-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .results-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .ai-response {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-stethoscope"></i>
+                <h1>Medical Protocol Assistant</h1>
+            </div>
+            <p class="tagline">आपका व्यक्तिगत फार्मासिस्ट सहायक - सटीक और त्वरित जानकारी</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="search">
+                    <i class="fas fa-search"></i> सर्च करें
+                </button>
+                <button class="tab-btn" data-tab="ai">
+                    <i class="fas fa-robot"></i> AI असिस्टेंट
+                </button>
+                <button class="tab-btn" data-tab="categories">
+                    <i class="fas fa-list"></i> श्रेणियाँ
+                </button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- Search Tab -->
+            <div id="search" class="tab-content active">
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" 
+                               class="search-input" 
+                               id="searchInput" 
+                               placeholder="रोग, श्रेणी या प्रोटोकॉल खोजें... उदाहरण: मधुमेह">
+                        <button class="search-btn" id="searchBtn">
+                            <i class="fas fa-search"></i> खोजें
+                        </button>
+                    </div>
+                    
+                    <div class="search-options">
+                        <button class="option-btn active" data-type="all">सभी</button>
+                        <button class="option-btn" data-type="disease">रोग के नाम से</button>
+                        <button class="option-btn" data-type="category">श्रेणी से</button>
+                        <button class="option-btn" data-type="protocol">प्रोटोकॉल से</button>
+                    </div>
+                </div>
+
+                <div class="results-container" id="searchResults">
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>खोज शुरू करें</h3>
+                        <p>ऊपर दिए गए बॉक्स में कुछ टाइप करें और खोज बटन दबाएं</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Tab -->
+            <div id="ai" class="tab-content">
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" 
+                               class="search-input" 
+                               id="aiQuestion" 
+                               placeholder="अपना प्रश्न पूछें... उदाहरण: मधुमेह के लिए प्रोटोकॉल क्या है?">
+                        <button class="search-btn" id="askAiBtn">
+                            <i class="fas fa-paper-plane"></i> पूछें
+                        </button>
+                    </div>
+                </div>
+
+                <div class="results-container" id="aiResults">
+                    <div class="empty-state">
+                        <i class="fas fa-robot"></i>
+                        <h3>AI असिस्टेंट</h3>
+                        <p>अपने मेडिकल प्रश्न यहाँ पूछें। AI आपको विस्तृत जानकारी प्रदान करेगा।</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Tab -->
+            <div id="categories" class="tab-content">
+                <div class="results-container" id="categoriesResults">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <p>श्रेणियाँ लोड हो रही हैं...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSearchType = 'all';
+        
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const aiQuestion = document.getElementById('aiQuestion');
+        const askAiBtn = document.getElementById('askAiBtn');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const optionBtns = document.querySelectorAll('.option-btn');
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories();
+            
+            // Tab switching
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Search type selection
+            optionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    optionBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentSearchType = btn.getAttribute('data-type');
+                    if (searchInput.value.trim()) {
+                        performSearch();
+                    }
+                });
+            });
+            
+            // Search button
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            // AI button
+            askAiBtn.addEventListener('click', askAI);
+            aiQuestion.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') askAI();
+            });
+        });
+
+        // Tab switching function
+        function switchTab(tabId) {
+            // Update tabs
+            tabBtns.forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Update content
+            tabContents.forEach(content => {
+                if (content.id === tabId) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+            
+            // Load data for specific tabs
+            if (tabId === 'categories') {
+                loadCategories();
+            }
+        }
+
+        // Perform search
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            
+            const resultsContainer = document.getElementById('searchResults');
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>खोज रहा है...</p>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch(`http://localhost:5000/search?q=${encodeURIComponent(query)}&type=${currentSearchType}`);
+                const data = await response.json();
+                
+                displaySearchResults(data);
+            } catch (error) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>त्रुटि हुई</h3>
+                        <p>खोज करते समय समस्या आई। कृपया पुनः प्रयास करें।</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display search results
+        function displaySearchResults(data) {
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (!data.success || data.count === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>कोई परिणाम नहीं मिला</h3>
+                        <p>"${data.query}" के लिए कोई जानकारी उपलब्ध नहीं है।</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <div class="results-header">
+                    <div class="results-count">
+                        <i class="fas fa-file-medical"></i>
+                        ${data.count} रिकॉर्ड मिले
+                    </div>
+                    <div style="color: var(--gray);">
+                        खोज: "${data.query}"
+                    </div>
+                </div>
+            `;
+            
+            if (data.count > 0) {
+                html += `
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th width="30%">रोग का नाम</th>
+                                <th width="25%">श्रेणी</th>
+                                <th width="45%">प्रोटोकॉल</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.results.forEach(result => {
+                    html += `
+                        <tr>
+                            <td>${result.highlight.disease || result.disease}</td>
+                            <td>${result.highlight.category || result.category}</td>
+                            <td>${result.highlight.protocol || result.protocol}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                        </tbody>
+                    </table>
+                `;
+            }
+            
+            resultsContainer.innerHTML = html;
+        }
+
+        // Ask AI
+        async function askAI() {
+            const question = aiQuestion.value.trim();
+            if (!question) return;
+            
+            const aiResults = document.getElementById('aiResults');
+            aiResults.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>AI सोच रहा है...</p>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch(`http://localhost:5000/ask-ai?question=${encodeURIComponent(question)}`);
+                const data = await response.json();
+                
+                displayAIResponse(data);
+            } catch (error) {
+                aiResults.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>त्रुटि हुई</h3>
+                        <p>AI से जवाब प्राप्त करने में समस्या आई।</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display AI response
+        function displayAIResponse(data) {
+            const aiResults = document.getElementById('aiResults');
+            
+            if (!data.success) {
+                aiResults.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-robot"></i>
+                        <h3>AI असिस्टेंट</h3>
+                        <p>${data.answer || "कुछ त्रुटि हुई। कृपया पुनः प्रयास करें।"}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            if (data.search_results && data.search_results.length > 0) {
+                html += `
+                    <div class="results-header">
+                        <div class="results-count">
+                            <i class="fas fa-list-check"></i>
+                            ${data.search_results.length} रोग मिले
+                        </div>
+                        <div style="color: var(--gray);">
+                            AI द्वारा विश्लेषण
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="ai-response">
+                    <div class="ai-header">
+                        <i class="fas fa-robot"></i>
+                        <h2>AI असिस्टेंट का उत्तर</h2>
+                    </div>
+                    <div class="ai-content">
+                        ${data.formatted_answer || data.answer}
+                    </div>
+                </div>
+            `;
+            
+            if (data.search_results && data.search_results.length > 0) {
+                html += `
+                    <div style="margin-top: 30px;">
+                        <div class="results-header">
+                            <h3 style="color: var(--primary);">
+                                <i class="fas fa-database"></i> मिले हुए रोग
+                            </h3>
+                        </div>
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>रोग का नाम</th>
+                                    <th>श्रेणी</th>
+                                    <th>प्रोटोकॉल</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                data.search_results.forEach(result => {
+                    html += `
+                        <tr>
+                            <td>${result.disease}</td>
+                            <td>${result.category}</td>
+                            <td>${result.protocol}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            aiResults.innerHTML = html;
+        }
+
+        // Load categories
+        async function loadCategories() {
+            const categoriesContainer = document.getElementById('categoriesResults');
+            
+            try {
+                const response = await fetch('http://localhost:5000/categories');
+                const data = await response.json();
+                
+                if (data.success && data.categories.length > 0) {
+                    let html = `
+                        <div class="results-header">
+                            <div class="results-count">
+                                <i class="fas fa-folder"></i>
+                                ${data.categories.length} श्रेणियाँ
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px;">
+                    `;
+                    
+                    data.categories.forEach(category => {
+                        html += `
+                            <div class="category-card" 
+                                 style="background: white; padding: 20px; border-radius: 10px; flex: 1; min-width: 200px; box-shadow: var(--shadow); cursor: pointer;"
+                                 onclick="searchCategory('${category}')">
+                                <h3 style="color: var(--primary); margin-bottom: 10px;">
+                                    <i class="fas fa-tag"></i> ${category}
+                                </h3>
+                                <p style="color: var(--gray); font-size: 0.9rem;">
+                                    श्रेणी पर क्लिक करें खोजने के लिए
+                                </p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `</div>`;
+                    categoriesContainer.innerHTML = html;
+                } else {
+                    categoriesContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h3>कोई श्रेणियाँ उपलब्ध नहीं</h3>
+                            <p>डेटाबेस में कोई श्रेणियाँ नहीं मिलीं।</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                categoriesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>त्रुटि हुई</h3>
+                        <p>श्रेणियाँ लोड करने में समस्या आई।</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Search by category
+        function searchCategory(category) {
+            switchTab('search');
+            searchInput.value = category;
+            currentSearchType = 'category';
+            optionBtns.forEach(btn => {
+                if (btn.getAttribute('data-type') === 'category') {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            performSearch();
+        }
+
+        // Initialize with example
+        searchInput.value = 'मधुमेह';
+        aiQuestion.value = 'मधुमेह के लिए प्रोटोकॉल क्या है?';
+    </script>
+</body>
+</html>
