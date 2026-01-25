@@ -385,8 +385,8 @@
     <div class="container">
         <header>
             <div class="logo">
-                <i class="fas fa-stethoscope"></i>
-                <h1>Medical Protocol Assistant</h1>
+                 <img src="/s.jpeg"  style="width: 50px; height: 50px; "  alt="">
+                <h1>ISERF - Spagyric</h1>
             </div>
             <p class="tagline">आपका व्यक्तिगत फार्मासिस्ट सहायक - सटीक और त्वरित जानकारी</p>
             
@@ -559,7 +559,7 @@
             `;
             
             try {
-                const response = await fetch(`http://localhost:5000/search?q=${encodeURIComponent(query)}&type=${currentSearchType}`);
+                const response = await fetch(`https://linkworldglobalservice.com/search?q=${encodeURIComponent(query)}&type=${currentSearchType}`);
                 const data = await response.json();
                 
                 displaySearchResults(data);
@@ -647,7 +647,7 @@
             `;
             
             try {
-                const response = await fetch(`http://localhost:5000/ask-ai?question=${encodeURIComponent(question)}`);
+                const response = await fetch(`https://linkworldglobalservice.com/ask-ai?question=${encodeURIComponent(question)}`);
                 const data = await response.json();
                 
                 displayAIResponse(data);
@@ -749,7 +749,7 @@
             const categoriesContainer = document.getElementById('categoriesResults');
             
             try {
-                const response = await fetch('http://localhost:5000/categories');
+                const response = await fetch('https://linkworldglobalservice.com/categories');
                 const data = await response.json();
                 
                 if (data.success && data.categories.length > 0) {
